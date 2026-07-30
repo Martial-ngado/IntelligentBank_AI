@@ -1,0 +1,1 @@
+["amount", "hour_of_day", "day_of_week", "is_night", "amount_zscore_acct", "amount_ratio_acct", "geo_distance_km", "geo_anomaly", "velocity_1h", "merchant_risk_flag", "merchant_category_freq"]

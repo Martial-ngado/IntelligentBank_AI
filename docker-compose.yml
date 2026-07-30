@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: intellibank
+      POSTGRES_PASSWORD: intellibank_dev_password
+      POSTGRES_DB: intellibank
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U intellibank"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://intellibank:intellibank_dev_password@postgres:5432/intellibank
+      JWT_SECRET: change-this-in-production
+      CORS_ORIGINS: http://localhost:8501
+      # REPORT_MODE: llm            # uncomment to use the Anthropic API for report generation
+      # ANTHROPIC_API_KEY: sk-...   # required if REPORT_MODE=llm
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    depends_on:
+      - backend
+    environment:
+      API_BASE: http://backend:8000
+    ports:
+      - "8501:8501"
+
+volumes:
+  pgdata:
